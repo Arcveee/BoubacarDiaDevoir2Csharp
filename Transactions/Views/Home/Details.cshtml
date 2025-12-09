@@ -1,25 +1,20 @@
-@model Transactions.ViewModels.CompteDetailsViewModel
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 
-    if (Model?.Compte == null)
+    var compteObj = ViewData["Compte"];
+    if (compteObj is not Transactions.Models.Compte compte)
     {
         <text>Compte introuvable.</text>
         return;
     }
 
-    var compte = Model.Compte;
-    var transactions = Model.Transactions ?? new List<Transactions.Models.Transaction>();
-    var filter = Model.Filter ?? string.Empty;
-    var page = Model.Page <= 0 ? 1 : Model.Page;
-    var totalPages = Model.TotalPages <= 0 ? 1 : Model.TotalPages;
+    var transactions = ViewData["Transactions"] as List<Transactions.Models.Transaction> ?? new List<Transactions.Models.Transaction>();
+    var filter = ViewData["Filter"] as string ?? string.Empty;
+    var page = ViewData["Page"] is int p ? p : 1;
+    var totalPages = ViewData["TotalPages"] is int tp ? tp : 1;
 
-    var optionsHtml = string.Empty;
-    optionsHtml += "<option value=\"\">Tous</option>";
-    optionsHtml += $"<option value=\"DEPOT\" {(filter=="DEPOT"?"selected=\"selected\"":"")}>Dépôt</option>";
-    optionsHtml += $"<option value=\"RETRAIT\" {(filter=="RETRAIT"?"selected=\"selected\"":"")}>Retrait</option>";
-
-    // Header flags are set in controller; keep defaults here if needed
+    ViewData["ShowBackButton"] = true;
+    ViewData["PageLeftText"] = "Details du compte";
 }
 
 <div class="row mt-4">
@@ -58,7 +53,24 @@
                 <form method="get" asp-action="Details" asp-controller="Home" class="d-inline">
                     <input type="hidden" name="numeroCompte" value="@compte.NumeroCompte" />
                     <select name="filter" class="form-select d-inline" style="width:160px;">
-                        @Html.Raw(optionsHtml)
+                        <option value="">Tous</option>
+                        @if (filter == "DEPOT")
+                        {
+                            <option value="DEPOT" selected>Dépôt</option>
+                        }
+                        else
+                        {
+                            <option value="DEPOT">Dépôt</option>
+                        }
+
+                        @if (filter == "RETRAIT")
+                        {
+                            <option value="RETRAIT" selected>Retrait</option>
+                        }
+                        else
+                        {
+                            <option value="RETRAIT">Retrait</option>
+                        }
                     </select>
                     <button class="btn btn-secondary ms-2" type="submit">Filtrer</button>
                 </form>
