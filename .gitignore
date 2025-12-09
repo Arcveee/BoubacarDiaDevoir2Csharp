@@ -1,0 +1,30 @@
+# .gitignore for .NET projects
+# Ignore build outputs
+/Transactions/bin/
+/Transactions/obj/
+
+# VS Code
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# NuGet
+*.nupkg
+# The packages folder can be ignored because of Package Restore
+**/packages/*
+
+# Publish output
+/Transactions/publish/
