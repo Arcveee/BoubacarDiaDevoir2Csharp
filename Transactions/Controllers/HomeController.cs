@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Transactions.Models;
+using Transactions.ViewModels;
 
 namespace Transactions.Controllers;
 
@@ -176,12 +177,18 @@ public class HomeController : Controller
         var totalPages = (int)Math.Ceiling(total / (double)pageSize);
         var items = transactions.Skip((page-1)*pageSize).Take(pageSize).ToList();
 
-        ViewData["Compte"] = compte;
-        ViewData["Transactions"] = items;
-        ViewData["Filter"] = filter ?? string.Empty;
-        ViewData["Page"] = page;
-        ViewData["TotalPages"] = totalPages;
+        var model = new CompteDetailsViewModel
+        {
+            Compte = compte,
+            Transactions = items,
+            Filter = filter ?? string.Empty,
+            Page = page,
+            TotalPages = totalPages
+        };
 
-        return View();
+        ViewData["ShowBackButton"] = true;
+        ViewData["PageLeftText"] = "Details du compte";
+
+        return View(model);
     }
 }
