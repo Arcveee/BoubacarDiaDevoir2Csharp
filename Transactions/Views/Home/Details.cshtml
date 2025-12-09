@@ -1,0 +1,103 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var compte = (Transactions.Models.Compte)ViewData["Compte"]!;
+    var transactions = (List<Transactions.Models.Transaction>)ViewData["Transactions"]!;
+    var filter = (string)ViewData["Filter"]!;
+    var page = (int)ViewData["Page"];
+    var totalPages = (int)ViewData["TotalPages"];
+    var optionsHtml = "";
+    optionsHtml += "<option value=\"\">Tous</option>";
+    optionsHtml += $"<option value=\"DEPOT\" {(filter=="DEPOT"?"selected=\"selected\"":"")}>Dépôt</option>";
+    optionsHtml += $"<option value=\"RETRAIT\" {(filter=="RETRAIT"?"selected=\"selected\"":"")}>Retrait</option>";
+}
+
+@{
+    ViewData["ShowBackButton"] = true;
+    ViewData["PageLeftText"] = "Details du compte";
+}
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Informations du compte</h5>
+                <p><strong>N° Compte:</strong> @compte.NumeroCompte</p>
+                <p><strong>Titulaire:</strong> @compte.Titulaire</p>
+                <p><strong>Type:</strong> @compte.Type</p>
+                <p><strong>Solde actuel:</strong> @string.Format("{0:N0}", compte.SoldeActuel) FCFA</p>
+                <p><strong>Date de création:</strong> @compte.DateCreation.ToString("dd/MM/yyyy")</p>
+                <p><strong>Statut:</strong> @compte.Statut</p>
+                @if (compte.DateDeblocage.HasValue)
+                {
+                    <p><strong>Date de déblocage:</strong> @compte.DateDeblocage.Value.ToString("dd/MM/yyyy")</p>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h6>Statistiques</h6>
+                <p><strong>Total dépôts:</strong> @string.Format("{0:N0}", compte.Transactions.Where(t=>t.Type==Transactions.Models.TypeTransaction.DEPOT).Sum(t=>t.Montant)) FCFA</p>
+                <p><strong>Total retraits:</strong> @string.Format("{0:N0}", compte.Transactions.Where(t=>t.Type==Transactions.Models.TypeTransaction.RETRAIT).Sum(t=>t.Montant)) FCFA</p>
+                <p><strong>Nombre de transactions:</strong> @compte.Transactions.Count</p>
+                <p><strong>Dernière transaction:</strong> @compte.Transactions.OrderByDescending(t=>t.Date).FirstOrDefault()?.Date.ToString("dd/MM/yyyy")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between mb-2">
+            <h4>Historique des transactions</h4>
+            <div>
+                <form method="get" asp-action="Details" asp-controller="Home" class="d-inline">
+                    <input type="hidden" name="numeroCompte" value="@compte.NumeroCompte" />
+                    <select name="filter" class="form-select d-inline" style="width:160px;">
+                        @Html.Raw(optionsHtml)
+                    </select>
+                    <button class="btn btn-secondary ms-2" type="submit">Filtrer</button>
+                </form>
+            </div>
+        </div>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Montant</th>
+                    <th>Solde après</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var t in transactions)
+                {
+                    <tr>
+                        <td>@t.Id</td>
+                        <td>@t.Date.ToString("dd/MM/yyyy")</td>
+                        <td>@t.Type</td>
+                        <td class="@(t.Type==Transactions.Models.TypeTransaction.DEPOT ? "text-success" : "text-danger")">@((t.Type==Transactions.Models.TypeTransaction.DEPOT ? "+" : "-") + string.Format("{0:N0}", t.Montant)) FCFA</td>
+                        <td>@string.Format("{0:N0}", t.SoldeApres) FCFA</td>
+                        <td>@t.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <nav>
+            <ul class="pagination">
+                <li class="page-item @(page<=1 ? "disabled" : "")">
+                    <a class="page-link" href="?numeroCompte=@compte.NumeroCompte&filter=@filter&page=@(page-1)">Précédent</a>
+                </li>
+                @for(int i=1;i<=totalPages;i++)
+                {
+                    <li class="page-item @(i==page ? "active" : "")"><a class="page-link" href="?numeroCompte=@compte.NumeroCompte&filter=@filter&page=@i">@i</a></li>
+                }
+                <li class="page-item @(page>=totalPages ? "disabled" : "")">
+                    <a class="page-link" href="?numeroCompte=@compte.NumeroCompte&filter=@filter&page=@(page+1)">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>

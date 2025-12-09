@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h2>Rechercher un compte</h2>
+        <form method="get" asp-action="Details" asp-controller="Home">
+            <div class="mb-3">
+                <label for="numeroCompte" class="form-label">N° Compte</label>
+                <input id="numeroCompte" name="numeroCompte" class="form-control" placeholder="Ex: C00123456" />
+            </div>
+            <button type="submit" class="btn btn-primary">Voir le compte</button>
+        </form>
+    </div>
+</div>
